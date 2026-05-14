@@ -18,8 +18,8 @@
 ### 1. استنساخ المشروع
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/certchain.git
-cd certchain
+git clone https://github.com/abdallah-hasan23/CertChain.git
+cd CertChain
 ```
 
 ### 2. تثبيت اعتمادات PHP
@@ -78,7 +78,7 @@ php artisan serve
 ## تشغيل سريع (أمر واحد)
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/certchain.git cd certchain && composer install && cp .env.example .env && php artisan key:generate && php artisan migrate --seed && php artisan serve
+git clone https://github.com/abdallah-hasan23/CertChain.git cd CertChain && composer install && cp .env.example .env && php artisan key:generate && php artisan migrate --seed && php artisan serve
 ```
 
 ---
