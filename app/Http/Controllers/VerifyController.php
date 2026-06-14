@@ -6,6 +6,6 @@ class VerifyController extends Controller
 {
     public function index()
     {
-        return view('verify');
+        return view('dashboard.verify');
     }
 }

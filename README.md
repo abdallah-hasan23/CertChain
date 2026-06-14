@@ -1,6 +1,6 @@
 # CertChain — منصة التحقق من الشهادات الأكاديمية
 
-منصة موحدة للجامعات الفلسطينية لإصدار والتحقق من الشهادات الأكاديمية على البلوكتشين.
+منصة موحدة للجامعات الفلسطينية لإصدار والتحقق من الشهادات الأكاديمية عبر البلوكتشين.
 
 ---
 
@@ -8,8 +8,9 @@
 
 - PHP >= 8.3
 - Composer
-- MySQL >= 8.0
-- Node.js >= 18 & npm
+- Node.js >= 18
+- npm
+- MySQL
 
 ---
 
@@ -37,7 +38,7 @@ php artisan key:generate
 
 ### 4. إعداد قاعدة البيانات
 
-افتح ملف `.env` وعدّل بيانات الاتصال:
+عدّل القيم التالية في ملف `.env`:
 
 ```env
 DB_CONNECTION=mysql
@@ -48,7 +49,7 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-ثم أنشئ قاعدة البيانات وشغّل الـ migrations:
+ثم شغّل الـ migrations:
 
 ```bash
 php artisan migrate
@@ -60,12 +61,20 @@ php artisan migrate
 php artisan db:seed
 ```
 
-سيُنشئ هذا مستخدماً تجريبياً:
-- **البريد:** `test@example.com`
-- **كلمة المرور:** `password`
-- **الدور:** `admin`
+### 6. تثبيت أصول الواجهة
 
-### 6. تشغيل الخادم
+```bash
+npm install
+npm run dev
+```
+
+لإنشاء نسخة الإنتاج:
+
+```bash
+npm run build
+```
+
+### 7. تشغيل الخادم المحلي
 
 ```bash
 php artisan serve
@@ -75,27 +84,73 @@ php artisan serve
 
 ---
 
-## تشغيل سريع (أمر واحد)
+## سكربتات مفيدة
 
-```bash
-git clone https://github.com/abdallah-hasan23/CertChain.git cd CertChain && composer install && cp .env.example .env && php artisan key:generate && php artisan migrate --seed && php artisan serve
-```
+- `composer run setup` — تثبيت الاعتمادات وإعداد البيئة وتشغيل الـ migrations وبناء الأصول.
+- `npm run dev` — تشغيل Vite في وضع التطوير.
+- `npm run build` — بناء الأصول للبيئة الإنتاجية.
 
 ---
 
-## الصفحات المتاحة
+## الصفحات الرئيسية في التطبيق
 
-| الصفحة | الرابط |
-|--------|--------|
-| الرئيسية | `/` |
-| تسجيل الدخول | `/login` |
-| إنشاء حساب | `/register` |
-| لوحة التحكم | `/dashboard` |
-| تسجيل الخروج | `/logout` |
+| الصفحة | الرابط | الصلاحية المطلوبة |
+|--------|--------|-------------------|
+| الرئيسية | `/` | عام |
+| تسجيل الدخول | `/login` | زوار فقط |
+| إنشاء حساب | `/register` | زوار فقط |
+| لوحة التحكم | `/dashboard` | مسجّل الدخول |
+| إضافة شهادة | `/dashboard/add-certificate` | مسجّل الدخول |
+| قائمة الشهادات | `/dashboard/certificates` | مسجّل الدخول |
+| تفاصيل شهادة | `/dashboard/certificates/{id}` | مسجّل الدخول |
+| رمز QR | `/dashboard/qr-code` | مسجّل الدخول |
+| التحقق من الشهادات | `/dashboard/verify` | مسجّل الدخول |
+| المستخدمون | `/dashboard/users` | Admin فقط |
+| الإعدادات | `/dashboard/settings` | مسجّل الدخول |
+| الملف الشخصي | `/dashboard/profile` | مسجّل الدخول |
+| البحث | `/dashboard/search` | مسجّل الدخول |
+| الإشعارات | `/dashboard/notifications` | مسجّل الدخول |
+| طلبات الأدوار (Admin) | `/dashboard/admin/role-requests` | Admin فقط |
+| تسجيل الخروج | `/logout` | مسجّل الدخول |
+
+---
+
+## الأدوار والصلاحيات
+
+| الدور | الوصف |
+|-------|-------|
+| `admin` | صلاحيات كاملة: إدارة المستخدمين، قبول/رفض طلبات الأدوار، الموافقة على الشهادات |
+| `verifier` | التحقق من الشهادات وعرضها |
+
+> يستطيع الـ Admin فقط إنشاء مستخدمين جدد وتعيين دور `admin` أو `verifier` لهم.
+
+---
+
+## نظام طلبات الأدوار
+
+يمكن للمستخدمين طلب ترقية دورهم إلى `verifier`. يستقبل الـ Admin هذه الطلبات في صفحة `/dashboard/admin/role-requests` ويمكنه قبولها أو رفضها. يصل إشعار فوري للـ Admin عبر نظام الإشعارات في الـ dashboard.
+
+---
+
+## نماذج قاعدة البيانات (Models)
+
+| النموذج | الجدول | الوصف |
+|---------|--------|-------|
+| `User` | `users` | المستخدمون مع الأدوار والحالة |
+| `Certificate` | `certificates` | الشهادات الأكاديمية |
+| `Student` | `students` | بيانات الطلاب |
+| `University` | `universities` | الجامعات |
+| `BlockchainRecord` | `blockchain_records` | سجلات البلوكتشين |
+| `VerificationLog` | `verification_logs` | سجلات التحقق |
+| `RoleRequest` | `role_requests` | طلبات ترقية الأدوار |
+| `RoleRequestNotification` | `notifications` | إشعارات النظام |
 
 ---
 
 ## ملاحظات للمطورين
 
-- يستخدم المشروع **جلسات قاعدة البيانات** (`SESSION_DRIVER=database`) — تأكد من تشغيل الـ migrations قبل الاستخدام.
-- ملف `.env` لا يُرفع على GitHub — يجب إنشاؤه من `.env.example` في كل بيئة.
+- الملف `.env` يجب إنشاؤه من `.env.example`.
+- المشروع يستخدم `SESSION_DRIVER=database` و`CACHE_STORE=database` افتراضياً.
+- تأكد من إنشاء قاعدة البيانات في MySQL قبل تشغيل `php artisan migrate`.
+- جميع روابط الـ dashboard تبدأ بالبادئة `/dashboard/` وتستوجب تسجيل الدخول.
+- نظام الإشعارات يعمل عبر AJAX ويتحدث تلقائياً عند فتح قائمة الإشعارات.

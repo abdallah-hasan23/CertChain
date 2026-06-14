@@ -11,6 +11,10 @@ class NotificationsController extends Controller
     {
         $notifications = collect();
 
+        // إذا كان المستخدم admin يمكنه رؤية طلبات تفعيل الـ verifier
+        $isAdmin = auth()->check() && auth()->user()->role === 'admin';
+
+
         // Recent certificates issued
         Certificate::with('student')
             ->latest()
@@ -42,10 +46,37 @@ class NotificationsController extends Controller
 
         $sorted = $notifications->sortByDesc(fn($n) => $n['read'] ? 0 : 1)->values();
 
+        // Role requests (admin notifications)
+        $roleNotifications = collect();
+        if ($isAdmin) {
+            $roleNotifications = \App\Models\RoleRequest::query()
+                ->where('status', 'pending')
+                ->latest()
+                ->limit(10)
+                ->with('user')
+                ->get()
+                ->map(function ($r) {
+                    return [
+                        'type' => 'role_request',
+                        'title' => 'New verifier request',
+                        'body'  => ($r->user->name ?? 'Unknown') . ' — ' . ($r->user->email ?? ''),
+                        'time'  => $r->created_at?->diffForHumans() ?? '',
+                        'read'  => false,
+                        'request_id' => $r->id,
+                    ];
+                });
+        }
+
+        $merged = $sorted->concat($roleNotifications)
+            ->sortByDesc(fn($n) => $n['read'] ? 1 : 0)
+            ->values();
+
+
         return response()->json([
-            'notifications' => $sorted,
-            'unread_count'  => $sorted->where('read', false)->count(),
+            'notifications' => $merged,
+            'unread_count'  => $merged->where('read', false)->count(),
         ]);
+
     }
 
     public function markAllRead()

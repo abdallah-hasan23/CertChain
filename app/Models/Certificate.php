@@ -6,10 +6,30 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Certificate extends Model
 {
     protected $guarded = [];
+
+    protected $appends = ['file_url'];
+
+    public function getFileUrlAttribute()
+    {
+        if (! $this->file_path) {
+            return null;
+        }
+
+        if (filter_var($this->file_path, FILTER_VALIDATE_URL)) {
+            return $this->file_path;
+        }
+
+        if (Storage::disk('public')->exists($this->file_path)) {
+            return Storage::url($this->file_path);
+        }
+
+        return $this->file_path[0] === '/' ? $this->file_path : asset($this->file_path);
+    }
 
     public function student(): BelongsTo
     {

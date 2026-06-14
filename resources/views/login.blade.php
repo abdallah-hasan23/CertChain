@@ -19,6 +19,7 @@
       --blue-700: #1D4ED8;
       --blue-800: #1e40af;
 
+      --amber-500: orange;
       --emerald-50:  #ECFDF5;
       --emerald-100: #D1FAE5;
       --emerald-500: #10B981;
@@ -347,22 +348,6 @@
       overflow-y: auto;
     }
 
-    .right-top {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      font-size: 13px;
-      color: var(--text-3);
-      margin-bottom: 28px;
-    }
-    .right-top a {
-      color: var(--blue-600);
-      font-weight: 500;
-      cursor: pointer;
-      text-decoration: none;
-      margin-left: 5px;
-    }
-
     .form-area {
       flex: 1;
       display: flex;
@@ -664,7 +649,7 @@
   </style>
 </head>
 <body>
-@php $activeTab = $errors->has('name') ? 'register' : 'login'; @endphp
+@php $activeTab = $errors->hasAny(['name', 'institution']) ? 'register' : 'login'; @endphp
 
 <div class="layout">
 
@@ -765,13 +750,6 @@
     </div>
   </div>
 
-  <!-- ───────────── RIGHT PANEL ───────────── -->
-  <div class="right-panel">
-    <div class="right-top">
-      Need help?
-      <a href="#">Contact support</a>
-    </div>
-
     <div class="form-area">
       <div class="form-inner">
 
@@ -794,6 +772,12 @@
             <div class="alert alert-error show">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 18h.01"/></svg>
               <span>{{ session('error') }}</span>
+            </div>
+            @endif
+            @if(session('ok') && $activeTab === 'login')
+            <div class="alert show" style="background:#ECFDF5;color:#047857;border-color:#A7F3D0;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>{{ session('ok') }}</span>
             </div>
             @endif
             {{-- JS-driven alert (client-side validation) --}}
@@ -854,21 +838,6 @@
             </button>
 
           </form>
-
-          <!-- Divider -->
-          <div class="divider">OR CONTINUE WITH</div>
-
-          <!-- Wallet -->
-          <button class="wallet-btn" type="button" onclick="alert('Wallet authentication — coming soon')">
-            <div class="wallet-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2" fill="white"/></svg>
-            </div>
-            <div class="wallet-text">
-              <div class="wallet-title">Connect wallet</div>
-              <div class="wallet-sub">Sign in with your crypto wallet</div>
-            </div>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-4)" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-          </button>
         </div>
 
         <!-- ── REGISTER PANEL ── -->
@@ -894,11 +863,28 @@
                 </span>
                 <input type="text" id="reg-name" name="name"
                        value="{{ old('name') }}"
-                       placeholder="Dr. Maysara Alhindi"
+                       placeholder="Dr. Ahmed M. Ali"
                        class="{{ $errors->has('name') ? 'error' : '' }}"/>
               </div>
               <span class="error-msg {{ $errors->has('name') ? 'show' : '' }}" id="reg-name-err">
                 {{ $errors->first('name') ?? 'Full name is required.' }}
+              </span>
+            </div>
+
+            <!-- Institution -->
+            <div class="field">
+              <label class="field-label" for="reg-institution">Institution</label>
+              <div class="input-wrap">
+                <span class="input-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg>
+                </span>
+                <input type="text" id="reg-institution" name="institution"
+                       value="{{ old('institution') }}"
+                       placeholder="e.g. UCAS"
+                       class="{{ $errors->has('institution') && $activeTab === 'register' ? 'error' : '' }}"/>
+              </div>
+              <span class="error-msg {{ $errors->has('institution') && $activeTab === 'register' ? 'show' : '' }}" id="reg-institution-err">
+                {{ $errors->first('institution') ?? 'Institution is required.' }}
               </span>
             </div>
 
@@ -941,27 +927,8 @@
                 <div class="s-seg" style="flex:1; height:4px; border-radius:99px; background:var(--slate-200); transition:background .3s;"></div>
                 <div class="s-seg" style="flex:1; height:4px; border-radius:99px; background:var(--slate-200); transition:background .3s;"></div>
                 <div class="s-seg" style="flex:1; height:4px; border-radius:99px; background:var(--slate-200); transition:background .3s;"></div>
-                <div class="s-seg" style="flex:1; height:4px; border-radius:99px; background:var(--slate-200); transition:background .3s;"></div>
               </div>
               <span id="strength-label" style="font-size:11px; color:var(--text-3); margin-top:4px;"></span>
-            </div>
-
-            <!-- Role (hidden input updated by JS) -->
-            <input type="hidden" name="role" id="hidden-role" value="{{ old('role', 'admin') }}">
-            <div class="field">
-              <label class="field-label">Role</label>
-              <div class="role-grid">
-                <div class="role-card {{ old('role', 'admin') === 'admin' ? 'selected' : '' }}" id="role-admin" onclick="selectRole('admin')">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ old('role', 'admin') === 'admin' ? 'var(--blue-600)' : 'var(--text-3)' }}" stroke-width="2"><path d="M2 9 12 4l10 5-10 5L2 9z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg>
-                  <div class="role-name">Admin</div>
-                  <div class="role-desc">Issue &amp; manage certificates</div>
-                </div>
-                <div class="role-card {{ old('role') === 'verifier' ? 'selected' : '' }}" id="role-verifier" onclick="selectRole('verifier')">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ old('role') === 'verifier' ? 'var(--blue-600)' : 'var(--text-3)' }}" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
-                  <div class="role-name">Verifier</div>
-                  <div class="role-desc">Read-only checks</div>
-                </div>
-              </div>
             </div>
 
             <!-- Submit -->
@@ -1015,18 +982,27 @@
     const segs = document.querySelectorAll('.s-seg');
     const label = document.getElementById('strength-label');
     let score = 0;
-    if (val.length >= 8)  score++;
-    if (/[A-Z]/.test(val)) score++;
-    if (/[0-9]/.test(val)) score++;
-    if (/[^a-zA-Z0-9]/.test(val)) score++;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val) || /[a-z]/.test(val)) score++;
+    if (/[0-9]/.test(val) || /[^a-zA-Z0-9]/.test(val)) score++;
 
-    const colors = ['var(--rose-500)', 'var(--amber-500)', 'var(--blue-500)', 'var(--emerald-500)'];
-    const labels = ['Weak', 'Fair', 'Good', 'Strong'];
+    const colors = ['var(--emerald-500)', 'var(--amber-500)', 'var(--rose-500)'];
+    const labels = ['', 'Weak', 'Medium', 'Strong'];
+
     segs.forEach((s, i) => {
-      s.style.background = i < score ? colors[score - 1] : 'var(--slate-200)';
+      s.style.background = 'var(--slate-200)';
     });
-    label.textContent = val.length ? labels[score - 1] || '' : '';
-    label.style.color = score > 0 ? colors[score - 1] : 'var(--text-3)';
+
+    if (score > 0 && score <= segs.length) {
+      segs[score - 1].style.background = colors[score - 1];
+    }
+
+    label.textContent = val.length ? labels[score] : '';
+    if (score > 0) {
+      label.style.color = colors[score - 1];
+    } else {
+      label.style.color = 'var(--text-3)';
+    }
   }
 
   /* ── Role selection — updates hidden input so the form sends the value ── */
@@ -1077,12 +1053,16 @@
   document.getElementById('register-form').addEventListener('submit', function(e) {
     hideAlert('reg-alert');
     const name  = document.getElementById('reg-name').value.trim();
+    const institution = document.getElementById('reg-institution').value.trim();
     const email = document.getElementById('reg-email').value.trim();
     const pass  = document.getElementById('reg-pass').value;
     let valid = true;
 
     setError('reg-name', 'reg-name-err', !name);
     if (!name) valid = false;
+
+    setError('reg-institution', 'reg-institution-err', !institution);
+    if (!institution) valid = false;
 
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     setError('reg-email', 'reg-email-err', !emailOk);

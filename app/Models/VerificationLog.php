@@ -11,6 +11,10 @@ class VerificationLog extends Model
 
     public $timestamps = false;
 
+    protected $casts = [
+        'verified_at' => 'datetime',
+    ];
+
     public function certificate(): BelongsTo
     {
         return $this->belongsTo(Certificate::class);

@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\RoleRequest;
 use App\Models\User;
+use App\Notifications\RoleRequestNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -20,14 +21,15 @@ class AuthController extends Controller
         if (!Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
             return redirect()->back()
                 ->withInput($request->only('email'))
-                ->with('error', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+                ->with('error', 'Email or password is incorrect.');
         }
 
         if (!Auth::user()->is_active) {
             Auth::logout();
+
             return redirect()->back()
                 ->withInput($request->only('email'))
-                ->with('error', 'هذا الحساب معطل. تواصل مع الدعم.');
+                ->with('error', 'This account is pending admin approval.');
         }
 
         $request->session()->regenerate();
@@ -40,21 +42,39 @@ class AuthController extends Controller
         $request->validate([
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email',
+            'institution' => 'required|string|max:255',
             'password' => 'required|min:8',
-            'role'     => 'in:admin,verifier',
         ]);
 
         $user = User::create([
-            'name'     => $request->name,
-            'email'    => $request->email,
-            'password' => Hash::make($request->password),
-            'role'     => $request->input('role', 'verifier'),
+            'name'        => $request->name,
+            'email'       => $request->email,
+            'institution' => $request->institution,
+            'password'    => Hash::make($request->password),
+            'role'        => 'verifier',
+            'is_active'   => false,
         ]);
 
-        Auth::login($user);
+        $roleRequest = RoleRequest::create([
+            'user_id' => $user->id,
+            'requested_role' => 'verifier',
+            'status' => 'pending',
+        ]);
+
+        User::where('role', 'admin')->get()->each(function (User $admin) use ($roleRequest, $user) {
+            $admin->notify(new RoleRequestNotification(
+                requestId: $roleRequest->id,
+                userId: $user->id,
+                userName: $user->name,
+                email: $user->email
+            ));
+        });
+
         $request->session()->regenerate();
 
-        return redirect('/dashboard');
+        return redirect()
+            ->route('login')
+            ->with('ok', 'Registration sent. Please wait for admin approval.');
     }
 
     public function logout(Request $request)

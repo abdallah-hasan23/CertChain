@@ -91,10 +91,6 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>
           By Certificate ID
         </button>
-        <button class="tab-btn" id="tab-file" onclick="switchVerifyTab('file')">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-          By File Upload
-        </button>
       </div>
 
       <div id="panel-id">
@@ -107,22 +103,6 @@
             <input class="verify-input" id="cert-id-input" placeholder="CERT-UCAS-2026-0042 or 0x8a3f7b21…"/>
           </div>
           <span class="field-hint">Paste the certificate ID or the full 64-character Keccak-256 hash.</span>
-        </div>
-      </div>
-
-      <div id="panel-file" style="display:none;margin-bottom:20px;">
-        <div class="upload-zone" onclick="document.getElementById('file-pick').click()">
-          <input type="file" id="file-pick" accept=".pdf" style="display:none" onchange="handleVerifyFile(this)"/>
-          <div class="upload-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-          </div>
-          <div style="font-weight:600;font-size:15px;">Drop the certificate PDF here</div>
-          <div style="font-size:13px;color:var(--text-3);margin-top:4px;">or <span style="color:var(--blue-600);font-weight:600;">browse files</span> · max 10 MB</div>
-        </div>
-        <div id="file-name-row" style="display:none;margin-top:10px;align-items:center;gap:10px;padding:10px 14px;background:var(--blue-50);border-radius:10px;border:1px solid var(--blue-100);">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--blue-600)" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
-          <span id="file-name-text" style="font-size:13px;font-weight:600;flex:1;"></span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--emerald-600)" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
         </div>
       </div>
 
@@ -259,6 +239,22 @@
     });
   }
 
+  function getQueryParam(name) {
+    return new URLSearchParams(window.location.search).get(name);
+  }
+
+  function initVerifyFromQuery() {
+    const hashParam = getQueryParam('hash');
+    if (!hashParam) {
+      return;
+    }
+
+    document.getElementById('cert-id-input').value = hashParam;
+    hideResults();
+    doVerify();
+  }
+
   document.addEventListener('keydown', e => { if (e.key === 'Enter') doVerify(); });
+  document.addEventListener('DOMContentLoaded', initVerifyFromQuery);
 </script>
 @endsection

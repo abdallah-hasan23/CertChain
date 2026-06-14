@@ -13,19 +13,18 @@ class ProfileController extends Controller
     {
         $certificatesCount = Certificate::count();
 
-        $recentActivity = VerificationLog::latest()->limit(10)->get();
+        $recentActivity = VerificationLog::latest('verified_at')->limit(10)->get();
 
-        return view('profile', compact('certificatesCount', 'recentActivity'));
+        return view('dashboard.profile', compact('certificatesCount', 'recentActivity'));
     }
 
     public function update(Request $request)
     {
         $request->validate([
             'name'  => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . auth()->id(),
         ]);
 
-        auth()->user()->update($request->only('name', 'email', 'institution'));
+        auth()->user()->update($request->only('name'));
 
         return back()->with('success', 'Profile updated successfully.');
     }

@@ -906,7 +906,6 @@
   <div class="nav-spacer"></div>
 
   <div class="nav-actions">
-    <a href="{{ route('login') }}" class="btn btn-ghost">Sign in</a>
     <a href="/verify" class="btn btn-secondary">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
       Verify Certificate
