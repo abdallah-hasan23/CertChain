@@ -1,0 +1,91 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app
+    container_name: certchain_app
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: certchain
+      DB_USERNAME: certchain_user
+      DB_PASSWORD: CertChain@12345
+      NODE_BINARY: node
+    volumes:
+      - certchain_storage:/var/www/html/storage
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - certchain
+
+  queue:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app
+    container_name: certchain_queue
+    restart: unless-stopped
+    command: php artisan queue:work --tries=3 --timeout=120
+    env_file:
+      - .env.docker
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: certchain
+      DB_USERNAME: certchain_user
+      DB_PASSWORD: CertChain@12345
+      NODE_BINARY: node
+    volumes:
+      - certchain_storage:/var/www/html/storage
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - certchain
+
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile
+    container_name: certchain_nginx
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - certchain_storage:/var/www/html/storage:ro
+    depends_on:
+      - app
+    networks:
+      - certchain
+
+  mysql:
+    image: mysql:8.4
+    container_name: certchain_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: certchain
+      MYSQL_USER: certchain_user
+      MYSQL_PASSWORD: CertChain@12345
+      MYSQL_ROOT_PASSWORD: root_CertChain_12345
+    volumes:
+      - certchain_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -proot_CertChain_12345 --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - certchain
+
+networks:
+  certchain:
+    driver: bridge
+
+volumes:
+  certchain_mysql_data:
+  certchain_storage:
