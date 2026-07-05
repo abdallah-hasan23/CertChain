@@ -1,0 +1,149 @@
+<?php $__env->startSection('title', 'CertChain - Dashboard'); ?>
+
+<?php $__env->startSection('content'); ?>
+
+    <!-- STAT CARDS -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon" style="background:var(--blue-50);color:var(--blue-600);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="14" rx="2" />
+                        <path d="M7 9h10M7 13h6" />
+                        <circle cx="17" cy="18" r="2.5" />
+                    </svg>
+                </div>
+            </div>
+            <div class="stat-label">Total Certificates</div>
+            <div class="stat-value"><?php echo e(number_format($totalCertificates)); ?></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon" style="background:var(--emerald-50);color:var(--emerald-600);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z" />
+                        <path d="M9 12l2 2 4-4" />
+                    </svg>
+                </div>
+            </div>
+            <div class="stat-label">Verified</div>
+            <div class="stat-value"><?php echo e(number_format($verified)); ?></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon" style="background:var(--amber-50);color:var(--amber-600);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                        <polyline points="22 4 12 14.01 9 11.01" />
+                    </svg>
+                </div>
+            </div>
+            <div class="stat-label">Total Verifications</div>
+            <div class="stat-value"><?php echo e(number_format($verifications)); ?></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon" style="background:var(--slate-100);color:var(--slate-600);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <path d="M21 7.5 12 12 3 7.5M12 12v9.5M21 7.5v9L12 21l-9-4.5v-9L12 3l9 4.5z" />
+                    </svg>
+                </div>
+            </div>
+            <div class="stat-label">Proof Records</div>
+            <div class="stat-value"><?php echo e(number_format($proofRecords)); ?></div>
+        </div>
+    </div>
+
+    <!-- MID GRID -->
+    <div class="large-grid">
+        <!-- Recent Certificates -->
+        <div class="card table-card">
+            <div class="table-head-row">
+                <div>
+                    <div class="card-title">Recent Certificates</div>
+                    <div class="card-sub" style="margin-top:2px;">Latest 6 issuances across departments</div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <button class="btn btn-ghost btn-sm">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M3 5h18l-7 9v6l-4-2v-4L3 5z" />
+                        </svg>
+                        Filter
+                    </button>
+                    <a href="<?php echo e(route('dashboard.certificates.index')); ?>" class="btn btn-secondary btn-sm">
+                        View all
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M5 12h14M13 5l7 7-7 7" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Certificate ID</th>
+                        <th>Student</th>
+                        <th>Degree</th>
+                        <th>Issued</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="cert-table-body" data-server-rendered="true">
+                    <?php $__currentLoopData = $recentCertificates; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $certificate): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <tr>
+                            <td><span class="cert-id"><?php echo e($certificate->certificate_id); ?></span></td>
+                            <td>
+                                <div class="student-cell">
+                                    <div class="avatar">
+                                        <?php echo e(strtoupper(substr($certificate->student->first_name ?? '', 0, 1) . substr($certificate->student->last_name ?? '', 0, 1))); ?>
+
+                                    </div>
+                                    <span
+                                        style="font-weight:500;"><?php echo e(trim(($certificate->student->first_name ?? '') . ' ' . ($certificate->student->last_name ?? '')) ?: 'Unknown'); ?></span>
+                                </div>
+                            </td>
+                            <td style="color:var(--text-2);"><?php echo e($certificate->student->degree_level ?? 'N/A'); ?></td>
+                            <td style="color:var(--text-2);"><?php echo e($certificate->created_at->format('M d, Y')); ?></td>
+                            <td>
+                                <span
+                                    class="badge <?php echo e($certificate->status === 'issued' ? 'badge-success' : ($certificate->status === 'pending' ? 'badge-warning' : 'badge-error')); ?>">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.2">
+                                        <?php if($certificate->status === 'issued'): ?>
+                                            <path d="M20 6 9 17l-5-5" />
+                                        <?php elseif($certificate->status === 'pending'): ?>
+                                            <circle cx="12" cy="12" r="9" />
+                                            <path d="M12 7v5l3 2" />
+                                        <?php else: ?>
+                                            <path d="M18 6 6 18M6 6l12 12" />
+                                        <?php endif; ?>
+                                    </svg>
+                                    <?php echo e(ucfirst($certificate->status)); ?>
+
+                                </span>
+                            </td>
+                            <td style="text-align:right;">
+                                <a href="<?php echo e(route('dashboard.certificates.show', $certificate)); ?>" class="icon-btn"
+                                    aria-label="View certificate details">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                </a>
+                            </td>
+                        </tr>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+<?php $__env->stopSection(); ?>
+
+<?php echo $__env->make('layouts.main-dashboard', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\certchain11\CertChain\CertChain\CertChain\resources\views/dashboard/index.blade.php ENDPATH**/ ?>
