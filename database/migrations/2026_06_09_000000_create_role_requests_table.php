@@ -12,11 +12,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->string('requested_role')->default('verifier');
-
-            $table->string('status')->default('pending'); // pending|accepted|rejected
+            $table->string('status')->default('pending');
             $table->timestamp('decided_at')->nullable();
             $table->foreignId('decided_by')->nullable()->constrained('users')->nullOnDelete();
-
             $table->timestamps();
         });
     }
